@@ -3,8 +3,9 @@ import z from "zod";
 import bcrypt from "bcrypt";
 import jwt from 'jsonwebtoken';
 import dotenv from "dotenv";
-import { signinInput, signupInput } from '../config/types';
+import { signinInput, signupInput, updateInput } from '../config/types';
 import { Users } from '../models/users';
+import { authmiddleware } from '../middleware/authmiddleware';
 
 dotenv.config();
 
@@ -76,6 +77,61 @@ userRouter.post("/signin", async(req, res)=>{
     res.status(200).json({
         message: "You have been successfully signed in",
         token: token
+    })
+})
+
+userRouter.put("/", authmiddleware, async(req, res) => {
+    const userId = req.userId;
+    const { success, data } = z.safeParse(updateInput, req.body);
+    if(!success) {
+        return res.status(411).json({
+            message: "Please enter the inputs in correct format"
+        })
+    }
+    const { password: updated_password, firstName: updated_firstname, lastName: updated_lastname } = data;
+    const user = await Users.findOne({
+        userId
+    });
+    if(!user) {
+        return res.status(411).json({
+            message: "Sorry the user does not exist"
+        })
+    }
+    await Users.updateOne({ userId }, 
+        {
+            firstname: updated_firstname,
+            lastname: updated_lastname,
+            password: updated_password
+        }
+    );
+    res.status(200).json({
+        message: "The user data has been updated successfully"
+    })
+})
+
+userRouter.get('/bulk', async(req, res)=>{
+    const filter = req.query.filter as string || "";
+    const users = await Users.find({
+        $or: [
+            {
+                firstname: {
+                    $regex: filter
+                }
+            },
+            {
+                lastname: {
+                    $regex: filter
+                }
+            }
+        ]
+    })
+    res.status(200).json({
+        user: users.map(user => ({
+            email: user.email,
+            firstName: user.firstname,
+            lastName: user.lastname,
+            _id: user.id
+        }))
     })
 })
 

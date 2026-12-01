@@ -1,3 +1,4 @@
+import { password } from "bun";
 import z from "zod";
 
 export const signupInput = z.object({
@@ -10,4 +11,10 @@ export const signupInput = z.object({
 export const signinInput = z.object({
     email: z.email(),
     password: z.string().min(6)
+})
+
+export const updateInput = z.object({
+    password: z.string().min(6),
+    firstName: z.string(),
+    lastName: z.string()
 })
