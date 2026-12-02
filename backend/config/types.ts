@@ -18,3 +18,8 @@ export const updateInput = z.object({
     firstName: z.string(),
     lastName: z.string()
 })
+
+export const transactionInput = z.object({
+    to: z.string(),
+    amount: z.int()
+})

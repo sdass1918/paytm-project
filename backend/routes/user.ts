@@ -6,6 +6,7 @@ import dotenv from "dotenv";
 import { signinInput, signupInput, updateInput } from '../config/types';
 import { Users } from '../models/users';
 import { authmiddleware } from '../middleware/authmiddleware';
+import { Account } from '../models/account';
 
 dotenv.config();
 
@@ -40,6 +41,11 @@ userRouter.post("/signup", async(req, res) => {
         email: email,
         password: hashedPassword
     });
+
+    await Account.create({
+        userId: user.id,
+        amount: 1 + Math.random() * 10000
+    })
 
     res.status(201).json({
         message: "Congratulations! You have successfully signed up!",
